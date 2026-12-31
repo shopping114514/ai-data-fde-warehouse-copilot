@@ -1,0 +1,66 @@
+version: "1.0"
+domain: "regional_supply_chain_fulfillment"
+
+entities:
+  - name: Region
+    table: dim_region
+    primary_key: region_code
+    values:
+      EAST: 华东大区
+      SOUTH: 华南大区
+      NORTH: 华北大区
+      WEST: 西部大区
+
+  - name: Product
+    table: dim_product
+    primary_key: product_id
+    categories: ["工业传感器", "智能网关", "边缘计算盒"]
+
+  - name: OrderFact
+    table: dwd_order_fact
+    grain: "One valid, deduplicated order"
+    prohibited_direct_tables: ["ods_orders_raw"]
+    note: "AI 业务指标查询禁止直接扫描未清洗的 ods_orders_raw，必须查询 dwd_order_fact / dws / ads 层。"
+
+metrics:
+  - code: NET_REVENUE
+    name: 净成交额（净营收）
+    aliases: ["净营收", "净成交额", "实收金额", "net revenue", "营收"]
+    authoritative_table: ads_region_kpi_summary
+    formula: "SUM(order_amount) WHERE order_status = 'COMPLETED'"
+    exclusions: "严格排除 CANCELLED、RETURNED 与 dwd_order_quarantine 隔离脏数据"
+
+  - code: GMV
+    name: 商品交易总额（GMV）
+    aliases: ["GMV", "交易总额", "下单总额", "毛交易额"]
+    authoritative_table: ads_region_kpi_summary
+    formula: "SUM(order_amount) across all valid dwd_order_fact orders"
+    exclusions: "包含已取消与退货订单，仅排除 dwd_order_quarantine 隔离脏数据"
+
+  - code: ON_TIME_RATE
+    name: 履约准时率
+    aliases: ["准时率", "履约准时率", "按时交付率", "on_time_rate"]
+    authoritative_table: ads_region_kpi_summary
+    formula: "SUM(is_on_time) * 100.0 / SUM(fulfilled_orders)"
+    exclusions: "仅统计已发货/履约订单（COMPLETED + RETURNED），不含 CANCELLED"
+
+  - code: RETURN_RATE
+    name: 退货率
+    aliases: ["退货率", "退单率", "return_rate"]
+    authoritative_table: ads_region_kpi_summary
+    formula: "SUM(returned_orders) * 100.0 / SUM(fulfilled_orders)"
+    exclusions: "分母为已履约订单（COMPLETED + RETURNED）"
+
+  - code: ROLLING_7D_NET_REVENUE
+    name: 近7日滚动净营收均值
+    aliases: ["7日滚动", "滚动均值", "趋势", "环比", "rolling"]
+    authoritative_table: ads_daily_region_trend
+    formula: "AVG(net_revenue) OVER (PARTITION BY region_code ORDER BY order_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)"
+    exclusions: "按大区分区计算"
+
+  - code: QUARANTINE_DEFECTS
+    name: 脏数据隔离分布
+    aliases: ["脏数据", "隔离表", "异常订单", "对账", "quarantine", "清洗"]
+    authoritative_table: dwd_order_quarantine
+    formula: "COUNT(*) GROUP BY reject_reason"
+    exclusions: "仅用于数据质量排查，不计入业务营收"

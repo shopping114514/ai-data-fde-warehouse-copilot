@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fde-warehouse-copilot
+  labels:
+    app: fde-warehouse-copilot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fde-warehouse-copilot
+  template:
+    metadata:
+      labels:
+        app: fde-warehouse-copilot
+    spec:
+      containers:
+        - name: api
+          image: ai-data-fde-warehouse-copilot:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: fde-warehouse-config
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

@@ -1,0 +1,30 @@
+name: FDE Warehouse CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run idempotent ETL & conservation check
+        run: python warehouse/etl_pipeline.py
+      - name: Run pytest & 25-case Eval Harness
+        run: |
+          pytest -v
+          python eval_harness/run_harness.py
+      - name: Build & smoke-test Docker container
+        run: |
+          docker build -f deploy/Dockerfile -t ai-data-fde-warehouse-copilot:ci .
+          docker run -d --name fde-ci -p 8001:8000 ai-data-fde-warehouse-copilot:ci
+          sleep 4
+          curl -sf http://127.0.0.1:8001/api/health
+          docker rm -f fde-ci

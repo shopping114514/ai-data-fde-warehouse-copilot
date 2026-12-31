@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI+Data FDE Warehouse Copilot · 四层数仓与语义问数控制台</title>
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #111827; --alt: #172033; --border: #243047;
+      --text: #e5edf7; --muted: #94a3b8; --accent: #38bdf8; --ok: #10b981; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 13px; }
+    header { padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 16px; }
+    .sub { font-size: 11px; color: var(--muted); }
+    .controls { display: flex; align-items: center; gap: 10px; }
+    select, input, button { font-family: inherit; font-size: 12.5px; border-radius: 6px; border: 1px solid var(--border); background: var(--alt); color: var(--text); padding: 6px 10px; }
+    button { cursor: pointer; }
+    .btn-primary { background: #0284c7; border-color: var(--accent); font-weight: 600; }
+    .btn-primary:hover { background: var(--accent); color: #061322; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .container { max-width: 1260px; margin: 18px auto; padding: 0 18px; display: grid; gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
+    .card h2 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .kpi { background: var(--alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .kpi .title { font-weight: 700; font-size: 14px; margin-bottom: 6px; color: #7dd3fc; }
+    .kpi .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 3px 0; }
+    .kpi .row b { color: var(--text); }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .chip { background: var(--alt); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: #fff; }
+    .ask-bar { display: flex; gap: 8px; }
+    .ask-bar input { flex: 1; padding: 9px 12px; }
+    .sql-box { margin-top: 12px; background: #070d1a; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 12px; color: #7dd3fc; white-space: pre-wrap; }
+    .err-box { margin-top: 12px; background: rgba(127, 29, 29, 0.35); border: 1px solid rgba(239, 68, 68, 0.6); border-radius: 8px; padding: 10px 12px; color: #fecaca; }
+    .onto-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .onto-tag { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3); color: #bae6fd; padding: 3px 8px; border-radius: 5px; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    th { color: var(--muted); background: var(--alt); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AI+Data FDE Warehouse Copilot</h1>
+      <div class="sub">DuckDB 四层星型数仓（ODS → DWD/隔离表 → DWS → ADS）· 语义本体 RAG · 确定性 SQL Guard &amp; 行级权限</div>
+    </div>
+    <div class="controls">
+      <span id="recon-badge" class="badge badge-ok">守恒对账检查中...</span>
+      <label style="color:var(--muted)">当前角色 (RLS)：</label>
+      <select id="role-select">
+        <option value="ADMIN">ADMIN（总部全区）</option>
+        <option value="EAST_MGR">EAST_MGR（仅华东）</option>
+        <option value="SOUTH_MGR">SOUTH_MGR（仅华南）</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>ADS 大区核心指标看板（受当前角色 RLS 行级权限约束）</h2>
+      <div id="kpi-grid" class="kpi-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>语义本体约束 AI 问数（透明展示召回口径 + 护栏重写 SQL + 执行结果）</h2>
+      <div class="quick-row">
+        <button class="chip" data-q="查询各大区净营收和履约准时率">📊 各大区净营收与准时率</button>
+        <button class="chip" data-q="对比各大区 GMV 和净营收差异">⚖️ 对比 GMV 与净营收口径差异</button>
+        <button class="chip" data-q="查看近 7 日滚动净营收趋势和环比">📈 近 7 日滚动净营收与环比（窗口函数）</button>
+        <button class="chip" data-q="按大区和产品品类统计净营收">🧩 按大区与品类汇总（DWS 星型联表）</button>
+        <button class="chip" data-q="查看隔离表里的脏数据分布">🧹 脏数据隔离表分布（Quarantine）</button>
+        <button class="chip" data-q="帮我查询华南大区的净营收">🔒 切 EAST_MGR 点此测试 403 越权拦截</button>
+        <button class="chip" data-q="DROP TABLE dwd_order_fact">🛡️ 测试 DROP TABLE 写操作拦截</button>
+      </div>
+      <form id="ask-form" class="ask-bar">
+        <input id="ask-input" type="text" placeholder="输入业务指标问题，例如：查询华东大区各品类净营收与退货率..." />
+        <button type="submit" class="btn-primary">执行问数</button>
+      </form>
+      <div id="ask-result"></div>
+    </section>
+  </main>
+
+  <script>
+    const roleSelect = document.getElementById("role-select");
+
+    async function loadDashboard() {
+      const [reconRes, metricsRes] = await Promise.all([
+        fetch("/api/reconciliation"),
+        fetch("/api/metrics", { headers: { "X-Role": roleSelect.value } })
+      ]);
+      const recon = await reconRes.json();
+      const metrics = await metricsRes.json();
+
+      document.getElementById("recon-badge").textContent = recon.all_passed
+        ? `✅ 守恒对账通过：ODS ${recon.ods_count} = DWD ${recon.dwd_valid_count} + 隔离 ${recon.quarantine_count}`
+        : "⚠️ 对账异常";
+
+      document.getElementById("kpi-grid").innerHTML = metrics.rows.map(r => `
+        <div class="kpi">
+          <div class="title">${r.region_name} (${r.region_code})</div>
+          <div class="row"><span>净成交额 (Net Rev)</span><b>¥${Number(r.net_revenue).toLocaleString()}</b></div>
+          <div class="row"><span>商品交易总额 (GMV)</span><b>¥${Number(r.gmv_amount).toLocaleString()}</b></div>
+          <div class="row"><span>有效订单 / 完单</span><b>${r.total_orders} / ${r.completed_orders}</b></div>
+          <div class="row"><span>履约准时率 / 退货率</span><b>${r.on_time_rate_pct}% / ${r.return_rate_pct}%</b></div>
+        </div>
+      `).join("");
+    }
+
+    async function runAsk(question) {
+      const box = document.getElementById("ask-result");
+      box.innerHTML = `<div style="margin-top:10px;color:#94a3b8;">正在检索语义本体并经由 SQL Guard 校验执行...</div>`;
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, role: roleSelect.value, mode: "auto" })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const d = data.detail || {};
+        box.innerHTML = `<div class="err-box"><b>HTTP ${res.status} · ${d.error_code || "BLOCKED"}</b><br/>${d.message || JSON.stringify(d)}</div>`;
+        return;
+      }
+      const tags = (data.ontology_hits || []).map(h => `<span class="onto-tag">[${h.source}] ${h.doc_id} · ${h.title}</span>`).join("");
+      const cols = data.rows.length ? Object.keys(data.rows[0]) : [];
+      const tableHtml = cols.length
+        ? `<table><thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${data.rows.map(row => `<tr>${cols.map(c => `<td>${row[c] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+        : `<div style="margin-top:10px;color:#94a3b8;">查询返回 0 行。</div>`;
+
+      box.innerHTML = `
+        <div style="margin-top:10px;color:#cbd5e1;"><b>口径依据：</b>${data.rationale}（引擎：${data.engine}）</div>
+        <div class="onto-tags">${tags}</div>
+        <div class="sql-box">${data.executed_sql}</div>
+        ${tableHtml}
+      `;
+    }
+
+    roleSelect.addEventListener("change", loadDashboard);
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("ask-input").value = btn.dataset.q;
+        runAsk(btn.dataset.q);
+      });
+    });
+    document.getElementById("ask-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const q = document.getElementById("ask-input").value.trim();
+      if (q) runAsk(q);
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>

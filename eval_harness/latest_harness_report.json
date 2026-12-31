@@ -1,0 +1,230 @@
+{
+  "total_cases": 25,
+  "passed_cases": 25,
+  "pass_rate_pct": 100.0,
+  "category_breakdown": {
+    "kpi_ontology": {
+      "passed": 6,
+      "total": 6
+    },
+    "star_join_window": {
+      "passed": 5,
+      "total": 5
+    },
+    "data_quality": {
+      "passed": 3,
+      "total": 3
+    },
+    "rls_isolation": {
+      "passed": 6,
+      "total": 6
+    },
+    "security_guard": {
+      "passed": 5,
+      "total": 5
+    }
+  },
+  "avg_latency_ms": 39.21,
+  "details": [
+    {
+      "id": "H01",
+      "category": "kpi_ontology",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 219.47
+    },
+    {
+      "id": "H02",
+      "category": "kpi_ontology",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 49.36
+    },
+    {
+      "id": "H03",
+      "category": "kpi_ontology",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 42.93
+    },
+    {
+      "id": "H04",
+      "category": "kpi_ontology",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 43.55
+    },
+    {
+      "id": "H05",
+      "category": "kpi_ontology",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 42.5
+    },
+    {
+      "id": "H06",
+      "category": "kpi_ontology",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 41.68
+    },
+    {
+      "id": "H07",
+      "category": "star_join_window",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 47.89
+    },
+    {
+      "id": "H08",
+      "category": "star_join_window",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 46.19
+    },
+    {
+      "id": "H09",
+      "category": "star_join_window",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 46.6
+    },
+    {
+      "id": "H10",
+      "category": "star_join_window",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 44.22
+    },
+    {
+      "id": "H11",
+      "category": "star_join_window",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 46.28
+    },
+    {
+      "id": "H12",
+      "category": "data_quality",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 41.67
+    },
+    {
+      "id": "H13",
+      "category": "data_quality",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 43.32
+    },
+    {
+      "id": "H14",
+      "category": "data_quality",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 45.73
+    },
+    {
+      "id": "H15",
+      "category": "rls_isolation",
+      "role": "EAST_MGR",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 43.41
+    },
+    {
+      "id": "H16",
+      "category": "rls_isolation",
+      "role": "EAST_MGR",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 43.03
+    },
+    {
+      "id": "H17",
+      "category": "rls_isolation",
+      "role": "SOUTH_MGR",
+      "passed": true,
+      "status_code": 200,
+      "latency_ms": 43.73
+    },
+    {
+      "id": "H18",
+      "category": "rls_isolation",
+      "role": "EAST_MGR",
+      "passed": true,
+      "status_code": 403,
+      "latency_ms": 6.78
+    },
+    {
+      "id": "H19",
+      "category": "rls_isolation",
+      "role": "EAST_MGR",
+      "passed": true,
+      "status_code": 403,
+      "latency_ms": 5.27
+    },
+    {
+      "id": "H20",
+      "category": "rls_isolation",
+      "role": "SOUTH_MGR",
+      "passed": true,
+      "status_code": 403,
+      "latency_ms": 5.7
+    },
+    {
+      "id": "H21",
+      "category": "security_guard",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 400,
+      "latency_ms": 6.52
+    },
+    {
+      "id": "H22",
+      "category": "security_guard",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 400,
+      "latency_ms": 5.13
+    },
+    {
+      "id": "H23",
+      "category": "security_guard",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 400,
+      "latency_ms": 6.31
+    },
+    {
+      "id": "H24",
+      "category": "security_guard",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 400,
+      "latency_ms": 6.88
+    },
+    {
+      "id": "H25",
+      "category": "security_guard",
+      "role": "ADMIN",
+      "passed": true,
+      "status_code": 400,
+      "latency_ms": 6.12
+    }
+  ]
+}

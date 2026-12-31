@@ -1,0 +1,5 @@
+region_code,region_name,warehouse_hub,regional_lead
+EAST,华东大区,杭州中心仓,张伟
+SOUTH,华南大区,深圳中心仓,林敏
+NORTH,华北大区,北京中心仓,王强
+WEST,西部大区,成都中心仓,陈静
