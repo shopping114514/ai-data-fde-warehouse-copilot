@@ -2,6 +2,10 @@
 
 面向企业客户现场交付的端到端 **AI + Data** 样板工程：从脏源数据接入、`ODS → DWD（含隔离表）→ DWS → ADS` 四层星型数仓与自动化守恒对账，到业务语义本体（Ontology）约束的 Text-to-SQL / RAG 问数、确定性 SQL 安全护栏与行级权限（RLS）、25 条 Eval Harness，以及 Docker / Kubernetes 交付清单与 Linux 排查 SOP。
 
+![FDE Warehouse Copilot Console Preview](docs/preview_fde_console.png)
+
+> 完整实测、Docker 容器冒烟校验与更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+
 ## 核心能力与工程取舍
 
 - **四层星型数仓 + 隔离表不静默丢弃（`ADR-0002`）**：模拟 376 条含重复单、负金额、缺外键、脏状态码的原始订单；清洗层将 16 条脏数据分流进 `dwd_order_quarantine` 并打标 `reject_reason`，每次 ETL 自动校验 `ODS == DWD + Quarantine` 与 `GMV / Net Revenue` 金额双守恒。

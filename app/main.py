@@ -5,11 +5,15 @@ and serves the FDE analytics console UI.
 """
 
 import json
+import mimetypes
 import os
 import pathlib
 import re
 import sys
 from typing import Literal
+
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 import duckdb
 from fastapi import FastAPI, Header, HTTPException
