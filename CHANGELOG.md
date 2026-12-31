@@ -1,35 +1,32 @@
-# Changelog
+# 更新日志（Changelog）
 
-All notable changes, live E2E test results, container verification, and fixes for **AI+Data FDE Warehouse Copilot** are documented in this file.
+本文件记录 **AI+Data FDE Warehouse Copilot** 的全部版本迭代、测试验证与容器交付记录。
+
+---
 
 ## [v1.1.0] - 2026-12-31
 
-### Changed (UI Design Workflow Refactor)
-- **Editorial Data Studio Light + Dark Toggle**: Replaced dark-slate nested KPI cards with a flat Pure Neutral Studio light palette (`#fafafa` / `#ffffff` / `#18181b`) and a one-click Light/Dark theme switcher.
-- **Flat ADS Ledger Table with Proportional Conversion Bars**: Upgraded the regional KPI section to a crisp tabular-numerals ledger table (`toFixed(2)` decimal alignment across currency and percentage columns) featuring inline Net Revenue / GMV conversion ratio bars.
-- **Segmented RLS Role Switcher & Lucide SVGs**: Replaced dropdown + emojis with a segmented `ADMIN / EAST_MGR / SOUTH_MGR` control and unified 1.65px stroke Lucide-style inline SVG icons across all query chips.
-- **Emil Design Eng Motion & Sonner Toasts**: Applied explicit-property transitions (`cubic-bezier(0.23, 1, 0.32, 1)`), active press scale, `prefers-reduced-motion`, and Sonner-style toast feedback for role switching and security guard blocks.
+### 界面重构（按个人 17 库四步法 UI 工作流）
+- **纯净编辑级数据工作室主题 + 一键深色切换**：去掉暗色嵌套卡片，升级为高对比度纯净浅色工作室主题（`#fafafa` / `#ffffff` / `#18181b`）与右上角一键深浅切换。
+- **扁平 ADS 指标台账与净转化比例条**：将大区 KPI 卡片重构为等宽数字（`tabular-nums`、`toFixed(2)` 小数点纵向对齐）的扁平台账表，并内置净营收 / GMV 比例条形图。
+- **分段式 RLS 角色切换器与统一 SVG 图标**：将下拉框与 Emoji 替换为分段式 `ADMIN / EAST_MGR / SOUTH_MGR` 权限切换条和统一 1.65px 描边 Lucide 风格内联 SVG 图标。
+- **Emil Design Eng 动效与 Sonner 轻提示**：统一显式属性过渡（`cubic-bezier(0.23, 1, 0.32, 1)`）、按钮微压反馈、`prefers-reduced-motion` 以及角色切换/越权拦截轻提示。
 
-### Verified
-- Verified live interactive query execution (`GMV vs Net Revenue` ontology RAG + safe SQL + result table) via Playwright + Chrome at 1440×900 (`docs/preview_fde_console.png`).
+### 验证结果
+- Playwright + Chrome（1440×900）实测点击「对比 GMV 与净营收口径」：正确召回语义本体、展示安全重写 SQL 与结果表，已更新预览图 `docs/preview_fde_console.png`。
+
+---
 
 ## [v1.0.0] - 2026-12-31
 
-### Added
-- **Four-Layer Star-Schema Warehouse (`warehouse/`)**: Built an idempotent DuckDB pipeline (`ODS → DWD + Quarantine → DWS → ADS`) over 376 regional supply-chain orders (including 16 intentionally injected dirty records across duplicates, negative amounts, missing foreign keys, and invalid status codes).
-- **Conservation Reconciliation (`warehouse/reconciliation.py`)**: Enforces post-ETL row conservation (`ODS 376 = DWD 360 + Quarantine 16`) and financial conservation (`GMV = 2,497,596.33`, `Net Revenue = 2,082,593.46`) down to the cent, with batch audit logging.
-- **Business Semantic Ontology + SQLite FTS5 RAG (`ontology/`, `app/rag_retriever.py`)**: Explicitly defines canonical KPI formulas (`GMV` vs. `Net Revenue`, `On-Time Fulfillment Rate`, `Return Rate`, `Rolling 7-Day Net Revenue`) and prevents metric-definition drift.
-- **Deterministic SQL Guard & Row-Level Security (`app/sql_guard.py`)**: Code-enforced read-only `SELECT`/`WITH` validation, automatic `LIMIT 100`, DDL/DML/comment-injection blocking (HTTP 400), and role-scoped RLS (`ADMIN` / `EAST_MGR` / `SOUTH_MGR`, returning HTTP 403 on cross-region access).
-- **FDE Delivery & Operations Kit (`deploy/`, `.github/workflows/ci.yml`)**: Added `Dockerfile`, `docker-compose.yml`, Kubernetes manifests (`ConfigMap`, `Deployment`, `Service`), Linux/Docker/K8s troubleshooting SOP, and GitHub Actions CI.
-- **Living Architecture Docs**: Added `GLOSSARY.md` and 3 ADRs (`docs/adr/0001`–`0003`).
+### 初始版本发布
+- **DuckDB 四层星型数仓（`ODS → DWD/隔离表 → DWS → ADS`）**：模拟 376 条区域供应链履约原始订单（含重复单、负金额、缺外键、脏状态码 4 类共 16 条脏数据）；清洗层将异常记录全部分流至 `dwd_order_quarantine` 不静默丢弃。
+- **幂等 ETL 与守恒对账（`warehouse/reconciliation.py`）**：重复执行 ETL 数据不翻倍，自动校验行数守恒（`ODS 376 = DWD 360 + 隔离 16`）与金额双守恒（GMV `2,497,596.33`、净营收 `2,082,593.46`）。
+- **业务语义本体 + SQLite FTS5 RAG**：通过 `ontology/business_ontology.yaml` 显式区分 GMV 与净营收口径，结合 FTS5 全文检索防止 Text-to-SQL 口径飘移。
+- **确定性 SQL Guard 与行级权限（RLS）**：代码层拦截所有写操作/DDL/多语句拼接/注释注入（返回 HTTP 400），自动追加 `LIMIT 100`，强制拦截 `EAST_MGR` / `SOUTH_MGR` 跨区越权查数（返回 HTTP 403）。
+- **FDE 交付资产与架构文档**：配套 `GLOSSARY.md`、3 份 ADR、`Dockerfile`、`docker-compose.yml`、`k8s/` 清单、`DEPLOY_AND_TROUBLESHOOTING_SOP.md` 及 GitHub Actions CI。
 
-### Improved
-- **Windows Static MIME Hygiene (`app/main.py`)**: Explicitly registered `.js -> application/javascript` and `.css -> text/css` to prevent Windows registry MIME overrides on local static serving.
-- **Console Visual Verification**: Added live FDE console preview screenshot (`docs/preview_fde_console.png`) to `README.md`.
-
-### Verification
-- `python warehouse/etl_pipeline.py`: `all_passed=True` (`ODS=376 = DWD(360) + Quarantine(16)`), idempotent on repeat execution.
-- `pytest -v`: **5/5** passed (ETL idempotency, conservation, SQL guard write/injection blocks, RLS scoping, 25-case Eval Harness).
-- `python eval_harness/run_harness.py`: **25/25 (100.0%)** passed (`kpi_ontology: 6/6`, `star_join_window: 5/5`, `data_quality: 3/3`, `rls_isolation: 6/6`, `security_guard: 5/5`).
-- **Local Docker Desktop Build & Smoke Test**: Built `ai-data-fde-warehouse-copilot:1.0` on Docker 29.10.2 (WSL2), ran container on port 8001, and verified `GET /api/health` returned `{"status":"ok","warehouse":"duckdb","reconciliation_passed":true,"ods_rows":376,"dwd_valid_rows":360,"quarantine_rows":16}`.
-- **Live HTTP E2E & Browser Visual QA (`http://127.0.0.1:8001`)**: Verified all 8 live API checks (including `EAST_MGR` 403 cross-region block and `DROP TABLE` 400 block) and confirmed clean KPI dashboard rendering.
+### 优化与验证
+- **Windows 静态资源 MIME 兼容**：在 `app/main.py` 显式注册 `.js -> application/javascript` 与 `.css -> text/css`。
+- `pytest -v`：**5/5** 全过；`eval_harness/run_harness.py`：**25/25（100.0%）** 全过。
+- **本机 Docker Desktop 实测通过**：成功构建 `ai-data-fde-warehouse-copilot:1.0` 镜像并启动容器，`/api/health` 返回 `reconciliation_passed: true`。
