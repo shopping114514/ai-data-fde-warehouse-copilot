@@ -2,6 +2,17 @@
 
 All notable changes, live E2E test results, container verification, and fixes for **AI+Data FDE Warehouse Copilot** are documented in this file.
 
+## [v1.1.0] - 2026-12-31
+
+### Changed (UI Design Workflow Refactor)
+- **Editorial Data Studio Light + Dark Toggle**: Replaced dark-slate nested KPI cards with a flat Pure Neutral Studio light palette (`#fafafa` / `#ffffff` / `#18181b`) and a one-click Light/Dark theme switcher.
+- **Flat ADS Ledger Table with Proportional Conversion Bars**: Upgraded the regional KPI section to a crisp tabular-numerals ledger table (`toFixed(2)` decimal alignment across currency and percentage columns) featuring inline Net Revenue / GMV conversion ratio bars.
+- **Segmented RLS Role Switcher & Lucide SVGs**: Replaced dropdown + emojis with a segmented `ADMIN / EAST_MGR / SOUTH_MGR` control and unified 1.65px stroke Lucide-style inline SVG icons across all query chips.
+- **Emil Design Eng Motion & Sonner Toasts**: Applied explicit-property transitions (`cubic-bezier(0.23, 1, 0.32, 1)`), active press scale, `prefers-reduced-motion`, and Sonner-style toast feedback for role switching and security guard blocks.
+
+### Verified
+- Verified live interactive query execution (`GMV vs Net Revenue` ontology RAG + safe SQL + result table) via Playwright + Chrome at 1440×900 (`docs/preview_fde_console.png`).
+
 ## [v1.0.0] - 2026-12-31
 
 ### Added

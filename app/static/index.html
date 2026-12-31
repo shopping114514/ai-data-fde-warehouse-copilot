@@ -1,151 +1,476 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI+Data FDE Warehouse Copilot · 四层数仓与语义问数控制台</title>
   <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     :root {
-      --bg: #0b1120; --panel: #111827; --alt: #172033; --border: #243047;
-      --text: #e5edf7; --muted: #94a3b8; --accent: #38bdf8; --ok: #10b981; --danger: #ef4444;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f4f4f5;
+      --surface-hover: #eceef1;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --primary: #18181b;
+      --primary-fg: #fafafa;
+      --bar-net: #18181b;
+      --bar-gmv: #d4d4d8;
+
+      --ok-fg: #047857;
+      --ok-dot: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.10);
+      --danger-fg: #b91c1c;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.28);
+
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 24, 27, 0.10);
+
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --dur-fast: 140ms;
+      --dur-base: 220ms;
+
+      --font-ui: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 13px; }
-    header { padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 16px; }
-    .sub { font-size: 11px; color: var(--muted); }
-    .controls { display: flex; align-items: center; gap: 10px; }
-    select, input, button { font-family: inherit; font-size: 12.5px; border-radius: 6px; border: 1px solid var(--border); background: var(--alt); color: var(--text); padding: 6px 10px; }
-    button { cursor: pointer; }
-    .btn-primary { background: #0284c7; border-color: var(--accent); font-weight: 600; }
-    .btn-primary:hover { background: var(--accent); color: #061322; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .badge-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .container { max-width: 1260px; margin: 18px auto; padding: 0 18px; display: grid; gap: 16px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 15px 16px; }
-    .card h2 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .kpi { background: var(--alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
-    .kpi .title { font-weight: 700; font-size: 14px; margin-bottom: 6px; color: #7dd3fc; }
-    .kpi .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 3px 0; }
-    .kpi .row b { color: var(--text); }
-    .quick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .chip { background: var(--alt); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; }
-    .chip:hover { border-color: var(--accent); color: #fff; }
+
+    html[data-theme="dark"] {
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-subtle: #18181b;
+      --surface-hover: #222226;
+      --text: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #8e8e98;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --primary: #fafafa;
+      --primary-fg: #09090b;
+      --bar-net: #fafafa;
+      --bar-gmv: #3f3f46;
+
+      --ok-fg: #34d399;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --danger-fg: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.36);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    ::selection { background: var(--primary); color: var(--primary-fg); }
+    html { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .icon {
+      width: 15px; height: 15px; flex-shrink: 0;
+      stroke: currentColor; fill: none; stroke-width: 1.65;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .icon-sm { width: 13.5px; height: 13.5px; }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 26px 24px 64px; }
+
+    /* Clean Editorial Header */
+    .page-header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 16px 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    .title-group h1 {
+      font-size: 22px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.25;
+    }
+    .lead { margin-top: 5px; font-size: 13px; color: var(--text-secondary); }
+    .header-meta {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      margin-top: 10px; font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums;
+    }
+    .status-inline { display: inline-flex; align-items: center; gap: 6px; color: var(--ok-fg); font-weight: 500; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok-dot); }
+    .meta-sep { width: 1px; height: 12px; background: var(--border-strong); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Segmented RLS Role Control */
+    .segmented {
+      display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+      border-radius: 9px; background: var(--surface-subtle); border: 1px solid var(--border);
+    }
+    .seg-btn {
+      height: 28px; padding: 0 11px; border: 1px solid transparent; border-radius: 6px;
+      background: transparent; color: var(--text-secondary); font-family: inherit;
+      font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--surface); color: var(--text); border-color: var(--border);
+      box-shadow: var(--shadow-sm); font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 34px; padding: 0 13px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+    }
+    .btn:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.97); }
+    .btn-icon { width: 34px; padding: 0; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary); border-color: var(--primary); opacity: 0.9; }
+
+    /* Sections (Flat Studio Layout — Zero Nested Card-in-Card) */
+    .section-block { margin-top: 28px; }
+    .section-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
+    .section-sub { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+    /* Flat Ledger Table */
+    .ledger-wrap {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11.5px; font-weight: 600; color: var(--text-muted); background: var(--surface-subtle); }
+    td.num, th.num { text-align: right; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background-color var(--dur-fast) ease; }
+    tbody tr:hover { background: var(--surface-subtle); }
+
+    .region-cell { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .code-tag {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      padding: 1px 6px; border-radius: 4px; background: var(--surface-subtle);
+      border: 1px solid var(--border); color: var(--text-secondary);
+    }
+
+    /* Proportional Net Revenue vs GMV Bar */
+    .bar-track {
+      width: 140px; height: 8px; border-radius: 4px; background: var(--bar-gmv);
+      overflow: hidden; position: relative;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 4px; background: var(--bar-net);
+      transition: width var(--dur-base) var(--ease-out);
+    }
+    .bar-caption { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+    /* Ask Console */
+    .ask-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px;
+    }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text-secondary); font-family: inherit;
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+    }
+    .chip:hover { background: var(--surface-subtle); border-color: var(--border-strong); color: var(--text); }
+    .chip:active { transform: scale(0.97); }
+    .chip-danger:hover { border-color: var(--danger-border); color: var(--danger-fg); }
+
     .ask-bar { display: flex; gap: 8px; }
-    .ask-bar input { flex: 1; padding: 9px 12px; }
-    .sql-box { margin-top: 12px; background: #070d1a; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 12px; color: #7dd3fc; white-space: pre-wrap; }
-    .err-box { margin-top: 12px; background: rgba(127, 29, 29, 0.35); border: 1px solid rgba(239, 68, 68, 0.6); border-radius: 8px; padding: 10px 12px; color: #fecaca; }
-    .onto-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .onto-tag { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3); color: #bae6fd; padding: 3px 8px; border-radius: 5px; font-size: 11px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 7px 9px; text-align: left; }
-    th { color: var(--muted); background: var(--alt); }
+    .ask-bar input {
+      flex: 1; height: 36px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-family: inherit; font-size: 13px;
+      transition: border-color var(--dur-fast) ease;
+    }
+    .ask-bar input:focus { border-color: var(--primary); outline: none; }
+
+    .result-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .rationale-line { font-size: 13px; color: var(--text); }
+    .onto-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .onto-tag {
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 5px;
+    }
+    .sql-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 12px; color: var(--text);
+      white-space: pre-wrap; overflow-x: auto;
+    }
+    .err-box {
+      margin-top: 14px; padding: 11px 14px; border-radius: 8px;
+      background: var(--danger-bg); border: 1px solid var(--danger-border);
+      color: var(--danger-fg); font-size: 13px;
+    }
+    .result-table-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
+
+    /* Sonner Toast */
+    .toast-region {
+      position: fixed; right: 20px; bottom: 20px; z-index: 200;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 9px; background: var(--primary); color: var(--primary-fg);
+      font-size: 12.5px; font-weight: 500; box-shadow: var(--shadow-md);
+      opacity: 0; transform: translateY(100%) scale(0.96);
+      transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+    }
+    .toast.show { opacity: 1; transform: translateY(0) scale(1); }
+
+    @media (max-width: 720px) {
+      .container { padding: 18px 14px 48px; }
+      .bar-track { width: 90px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>AI+Data FDE Warehouse Copilot</h1>
-      <div class="sub">DuckDB 四层星型数仓（ODS → DWD/隔离表 → DWS → ADS）· 语义本体 RAG · 确定性 SQL Guard &amp; 行级权限</div>
-    </div>
-    <div class="controls">
-      <span id="recon-badge" class="badge badge-ok">守恒对账检查中...</span>
-      <label style="color:var(--muted)">当前角色 (RLS)：</label>
-      <select id="role-select">
-        <option value="ADMIN">ADMIN（总部全区）</option>
-        <option value="EAST_MGR">EAST_MGR（仅华东）</option>
-        <option value="SOUTH_MGR">SOUTH_MGR（仅华南）</option>
-      </select>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="card">
-      <h2>ADS 大区核心指标看板（受当前角色 RLS 行级权限约束）</h2>
-      <div id="kpi-grid" class="kpi-grid"></div>
-    </section>
-
-    <section class="card">
-      <h2>语义本体约束 AI 问数（透明展示召回口径 + 护栏重写 SQL + 执行结果）</h2>
-      <div class="quick-row">
-        <button class="chip" data-q="查询各大区净营收和履约准时率">📊 各大区净营收与准时率</button>
-        <button class="chip" data-q="对比各大区 GMV 和净营收差异">⚖️ 对比 GMV 与净营收口径差异</button>
-        <button class="chip" data-q="查看近 7 日滚动净营收趋势和环比">📈 近 7 日滚动净营收与环比（窗口函数）</button>
-        <button class="chip" data-q="按大区和产品品类统计净营收">🧩 按大区与品类汇总（DWS 星型联表）</button>
-        <button class="chip" data-q="查看隔离表里的脏数据分布">🧹 脏数据隔离表分布（Quarantine）</button>
-        <button class="chip" data-q="帮我查询华南大区的净营收">🔒 切 EAST_MGR 点此测试 403 越权拦截</button>
-        <button class="chip" data-q="DROP TABLE dwd_order_fact">🛡️ 测试 DROP TABLE 写操作拦截</button>
+  <div class="container">
+    <header class="page-header">
+      <div class="title-group">
+        <h1>AI+Data FDE Warehouse Copilot</h1>
+        <p class="lead">DuckDB 四层星型数仓（ODS → DWD 隔离表 → DWS → ADS）、语义本体 RAG 与代码层 SQL 安全护栏</p>
+        <div class="header-meta">
+          <span id="recon-badge" class="status-inline">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>正在校验守恒对账...</span>
+          </span>
+          <span class="meta-sep" aria-hidden="true"></span>
+          <span id="totals-meta">GMV / 净营收核对中</span>
+        </div>
       </div>
-      <form id="ask-form" class="ask-bar">
-        <input id="ask-input" type="text" placeholder="输入业务指标问题，例如：查询华东大区各品类净营收与退货率..." />
-        <button type="submit" class="btn-primary">执行问数</button>
-      </form>
-      <div id="ask-result"></div>
+
+      <div class="header-actions">
+        <div class="segmented" role="tablist" aria-label="行级权限角色切换">
+          <button class="seg-btn active" type="button" data-role="ADMIN" role="tab" aria-selected="true">ADMIN 全区</button>
+          <button class="seg-btn" type="button" data-role="EAST_MGR" role="tab" aria-selected="false">EAST_MGR 仅华东</button>
+          <button class="seg-btn" type="button" data-role="SOUTH_MGR" role="tab" aria-selected="false">SOUTH_MGR 仅华南</button>
+        </div>
+        <button id="btn-theme" class="btn btn-icon" type="button" title="切换浅色 / 深色主题" aria-label="切换主题">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="section-block" aria-label="ADS 大区核心指标台账">
+      <div class="section-head">
+        <h2>ADS 大区履约与营收台账</h2>
+        <span id="rls-scope-note" class="section-sub">当前视角：总部全区（4 大区）</span>
+      </div>
+      <div class="ledger-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>大区</th>
+              <th class="num">净成交额 (Net Rev)</th>
+              <th class="num">商品交易总额 (GMV)</th>
+              <th>净营收 / GMV 转化</th>
+              <th class="num">有效 / 完单</th>
+              <th class="num">履约准时率</th>
+              <th class="num">退货率</th>
+            </tr>
+          </thead>
+          <tbody id="kpi-tbody"></tbody>
+        </table>
+      </div>
     </section>
-  </main>
+
+    <section class="section-block" aria-label="语义本体约束 AI 问数">
+      <div class="section-head">
+        <h2>语义本体约束 AI 问数</h2>
+        <span class="section-sub">透明展示召回口径 · 自动注入 RLS 与 LIMIT · 写操作硬拦截</span>
+      </div>
+      <div class="ask-panel">
+        <div class="quick-row">
+          <button class="chip" type="button" data-q="查询各大区净营收和履约准时率">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span>各大区净营收与准时率</span>
+          </button>
+          <button class="chip" type="button" data-q="对比各大区 GMV 和净营收差异">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M21 3l-7 7"/><path d="M3 3l7 7"/><path d="M3 21h18"/></svg>
+            <span>对比 GMV 与净营收口径</span>
+          </button>
+          <button class="chip" type="button" data-q="查看近 7 日滚动净营收趋势和环比">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>近 7 日滚动净营收（窗口函数）</span>
+          </button>
+          <button class="chip" type="button" data-q="按大区和产品品类统计净营收">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            <span>按大区与品类汇总（星型联表）</span>
+          </button>
+          <button class="chip" type="button" data-q="查看隔离表里的脏数据分布">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>隔离表脏数据分布</span>
+          </button>
+          <button class="chip chip-danger" type="button" data-q="帮我查询华南大区的净营收">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>切 EAST_MGR 测 403 越权拦截</span>
+          </button>
+          <button class="chip chip-danger" type="button" data-q="DROP TABLE dwd_order_fact">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m14.5 9-5 5"/><path d="m9.5 9 5 5"/></svg>
+            <span>测 DROP TABLE 写操作拦截</span>
+          </button>
+        </div>
+
+        <form id="ask-form" class="ask-bar">
+          <input id="ask-input" type="text" placeholder="输入业务指标问题，例如：查询华东大区各品类净营收与退货率..." aria-label="输入业务指标问题" />
+          <button type="submit" class="btn btn-primary">执行问数</button>
+        </form>
+
+        <div id="ask-result"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <script>
-    const roleSelect = document.getElementById("role-select");
+    const CHECK_SVG = '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+    let currentRole = "ADMIN";
+    let currentTheme = "light";
+
+    function showToast(msg) {
+      const region = document.getElementById("toast-region");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = `${CHECK_SVG}<span>${msg}</span>`;
+      region.appendChild(el);
+      requestAnimationFrame(() => el.classList.add("show"));
+      setTimeout(() => {
+        el.classList.remove("show");
+        setTimeout(() => el.remove(), 240);
+      }, 2200);
+    }
 
     async function loadDashboard() {
       const [reconRes, metricsRes] = await Promise.all([
         fetch("/api/reconciliation"),
-        fetch("/api/metrics", { headers: { "X-Role": roleSelect.value } })
+        fetch("/api/metrics", { headers: { "X-Role": currentRole } })
       ]);
       const recon = await reconRes.json();
       const metrics = await metricsRes.json();
 
-      document.getElementById("recon-badge").textContent = recon.all_passed
-        ? `✅ 守恒对账通过：ODS ${recon.ods_count} = DWD ${recon.dwd_valid_count} + 隔离 ${recon.quarantine_count}`
-        : "⚠️ 对账异常";
+      document.getElementById("recon-badge").innerHTML = recon.all_passed
+        ? `<span class="status-dot" aria-hidden="true"></span><span>守恒对账通过：ODS ${recon.ods_count} = DWD ${recon.dwd_valid_count} + 隔离 ${recon.quarantine_count}</span>`
+        : `<span>对账异常</span>`;
 
-      document.getElementById("kpi-grid").innerHTML = metrics.rows.map(r => `
-        <div class="kpi">
-          <div class="title">${r.region_name} (${r.region_code})</div>
-          <div class="row"><span>净成交额 (Net Rev)</span><b>¥${Number(r.net_revenue).toLocaleString()}</b></div>
-          <div class="row"><span>商品交易总额 (GMV)</span><b>¥${Number(r.gmv_amount).toLocaleString()}</b></div>
-          <div class="row"><span>有效订单 / 完单</span><b>${r.total_orders} / ${r.completed_orders}</b></div>
-          <div class="row"><span>履约准时率 / 退货率</span><b>${r.on_time_rate_pct}% / ${r.return_rate_pct}%</b></div>
-        </div>
-      `).join("");
+      document.getElementById("totals-meta").textContent =
+        `全库 GMV ¥${Number(recon.ads_gmv).toLocaleString()} ｜ 净营收 ¥${Number(recon.ads_net_revenue).toLocaleString()}`;
+
+      const scopeLabels = {
+        ADMIN: `当前视角：总部全区（${metrics.rows.length} 大区）`,
+        EAST_MGR: "当前视角：EAST_MGR 行级隔离（仅华东）",
+        SOUTH_MGR: "当前视角：SOUTH_MGR 行级隔离（仅华南）"
+      };
+      document.getElementById("rls-scope-note").textContent = scopeLabels[currentRole];
+
+      const fmtMoney = (n) => Number(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("kpi-tbody").innerHTML = metrics.rows.map(r => {
+        const ratio = r.gmv_amount > 0 ? Math.min(100, (r.net_revenue / r.gmv_amount) * 100) : 0;
+        return `
+          <tr>
+            <td><div class="region-cell"><span>${r.region_name}</span><span class="code-tag">${r.region_code}</span></div></td>
+            <td class="num"><strong>¥${fmtMoney(r.net_revenue)}</strong></td>
+            <td class="num">¥${fmtMoney(r.gmv_amount)}</td>
+            <td>
+              <div class="bar-track" title="净营收占 GMV 比例 ${ratio.toFixed(1)}%">
+                <div class="bar-fill" style="width:${ratio.toFixed(1)}%"></div>
+              </div>
+              <div class="bar-caption">${ratio.toFixed(1)}% 净转化</div>
+            </td>
+            <td class="num">${r.total_orders} / ${r.completed_orders}</td>
+            <td class="num">${Number(r.on_time_rate_pct).toFixed(2)}%</td>
+            <td class="num">${Number(r.return_rate_pct).toFixed(2)}%</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     async function runAsk(question) {
       const box = document.getElementById("ask-result");
-      box.innerHTML = `<div style="margin-top:10px;color:#94a3b8;">正在检索语义本体并经由 SQL Guard 校验执行...</div>`;
+      box.innerHTML = `<div class="result-block" style="color:var(--text-muted)">正在检索语义本体并经由 SQL Guard 校验执行...</div>`;
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, role: roleSelect.value, mode: "auto" })
+        body: JSON.stringify({ question, role: currentRole, mode: "auto" })
       });
       const data = await res.json();
       if (!res.ok) {
         const d = data.detail || {};
-        box.innerHTML = `<div class="err-box"><b>HTTP ${res.status} · ${d.error_code || "BLOCKED"}</b><br/>${d.message || JSON.stringify(d)}</div>`;
+        box.innerHTML = `<div class="err-box"><strong>HTTP ${res.status} · ${d.error_code || "BLOCKED"}</strong><br/>${d.message || JSON.stringify(d)}</div>`;
+        showToast(`安全护栏已拦截（HTTP ${res.status}）`);
         return;
       }
-      const tags = (data.ontology_hits || []).map(h => `<span class="onto-tag">[${h.source}] ${h.doc_id} · ${h.title}</span>`).join("");
+      const tags = (data.ontology_hits || []).map(h => `<span class="onto-tag">${h.source} · ${h.doc_id} (${h.title})</span>`).join("");
       const cols = data.rows.length ? Object.keys(data.rows[0]) : [];
       const tableHtml = cols.length
-        ? `<table><thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${data.rows.map(row => `<tr>${cols.map(c => `<td>${row[c] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table>`
-        : `<div style="margin-top:10px;color:#94a3b8;">查询返回 0 行。</div>`;
+        ? `<div class="result-table-wrap"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${data.rows.map(row => `<tr>${cols.map(c => `<td>${row[c] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+        : `<div style="margin-top:10px;color:var(--text-muted)">查询返回 0 行。</div>`;
 
       box.innerHTML = `
-        <div style="margin-top:10px;color:#cbd5e1;"><b>口径依据：</b>${data.rationale}（引擎：${data.engine}）</div>
-        <div class="onto-tags">${tags}</div>
-        <div class="sql-box">${data.executed_sql}</div>
-        ${tableHtml}
+        <div class="result-block">
+          <div class="rationale-line"><strong>口径依据：</strong>${data.rationale}（${data.engine === "openai_compatible" ? "LLM API" : "离线确定性本体"}）</div>
+          <div class="onto-tags">${tags}</div>
+          <div class="sql-box">${data.executed_sql}</div>
+          ${tableHtml}
+        </div>
       `;
     }
 
-    roleSelect.addEventListener("change", loadDashboard);
+    document.querySelectorAll(".seg-btn[data-role]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentRole = btn.dataset.role;
+        document.querySelectorAll(".seg-btn[data-role]").forEach(b => {
+          const active = b.dataset.role === currentRole;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        loadDashboard();
+        showToast(`已切换 RLS 角色：${currentRole}`);
+      });
+    });
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      currentTheme = currentTheme === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      showToast(currentTheme === "light" ? "已切换至浅色工作室主题" : "已切换至深色主题");
+    });
+
     document.querySelectorAll(".chip").forEach(btn => {
       btn.addEventListener("click", () => {
         document.getElementById("ask-input").value = btn.dataset.q;
         runAsk(btn.dataset.q);
       });
     });
+
     document.getElementById("ask-form").addEventListener("submit", e => {
       e.preventDefault();
       const q = document.getElementById("ask-input").value.trim();
